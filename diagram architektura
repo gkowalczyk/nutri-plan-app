@@ -1,0 +1,65 @@
+flowchart TB
+    subgraph CLIENT["1. Użytkownik i dostęp"]
+        U["Użytkownik — komputer lub telefon"]
+        WEB["Frontend PWA — dziennik, plan, zakupy"]
+        RP["Reverse proxy — HTTPS"]
+        GW["API Gateway"]
+        KC["Keycloak — konta i logowanie"]
+
+        U --> WEB
+        WEB -->|"Pobranie strony i żądania API"| RP
+        RP -->|"API"| GW
+        RP -->|"Logowanie OIDC + PKCE"| KC
+    end
+
+    subgraph DOMAIN["2. Mikroserwisy domenowe"]
+        PROFILE["Profile Service — cele, preferencje, pomiary, treningi"]
+        FOOD["Food Service — produkty, przepisy, zapamiętane dania"]
+        DIARY["Meal Diary Service — spożycie, woda, analiza zdjęć"]
+        PLAN["Planning Service — jadłospis, porcje, zapasy, zakupy"]
+    end
+
+    GW --> PROFILE
+    GW --> FOOD
+    GW --> DIARY
+    GW --> PLAN
+
+    DIARY -->|"REST: produkty i wartości odżywcze"| FOOD
+    DIARY -->|"REST: szczegóły zjedzonego dania z planu"| PLAN
+    PLAN -->|"REST: cele i ograniczenia"| PROFILE
+    PLAN -->|"REST: przepisy i składniki"| FOOD
+    PLAN -->|"REST: aktualne spożycie"| DIARY
+
+    subgraph ASYNC["3. Zadania AI wykonywane w tle"]
+        K["Kafka — zadania i wyniki"]
+        AI["AI Service — Spring AI"]
+        MODEL["Model AI"]
+        STORAGE["Prywatny magazyn zdjęć"]
+        DLT["Tematy DLT — nieudane przetwarzanie"]
+    end
+
+    DIARY -->|"Zapis zdjęcia"| STORAGE
+    DIARY -->|"MealPhotoUploaded"| K
+    PLAN -->|"PlanProposalRequested"| K
+    K -->|"Zadania analizy i planowania"| AI
+    AI -->|"Odczyt zdjęcia"| STORAGE
+    AI -->|"Zdjęcie lub kontekst planu"| MODEL
+    AI -->|"MealAnalysisCompleted"| K
+    AI -->|"PlanProposalGenerated"| K
+    K -->|"Wynik analizy zdjęcia"| DIARY
+    K -->|"Propozycja do walidacji"| PLAN
+    AI -.->|"Po wyczerpaniu prób"| DLT
+
+    subgraph DATA["4. Dane — osobna baza każdej usługi"]
+        PDB[("Baza Profile")]
+        FDB[("Baza Food")]
+        DDB[("Baza Diary")]
+        PLDB[("Baza Planning")]
+        ADB[("Baza AI")]
+    end
+
+    PROFILE --> PDB
+    FOOD --> FDB
+    DIARY --> DDB
+    PLAN --> PLDB
+    AI --> ADB
