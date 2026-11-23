@@ -1,0 +1,13 @@
+CREATE TABLE PLANNED_MEAL_ENTRIES(
+    ID uuid PRIMARY KEY,
+    USER_ID VARCHAR(255) NOT NULL,
+    PLANNED_ON DATE NOT NULL,
+    MEAL_TYPE VARCHAR(20) NOT NULL
+        CHECK (meal_type IN ('BREAKFAST', 'LUNCH', 'DINNER', 'SNACK')),
+    FOOD_PRODUCT_NAME VARCHAR(150) NOT NULL,
+    GRAMS NUMERIC(8,2) NOT NULL,
+    calories NUMERIC(10, 2) NOT NULL CHECK (calories >= 0),
+    protein_grams NUMERIC(10, 2) NOT NULL CHECK (protein_grams >= 0),
+    fat_grams NUMERIC(10, 2) NOT NULL CHECK (fat_grams >= 0),
+    carbs_grams NUMERIC(10, 2) NOT NULL CHECK (carbs_grams >= 0)
+);

@@ -109,3 +109,65 @@ Content-Type: application/json
   "eatenOn": "2026-11-17",
   "grams": 2000
 }
+
+###
+POST http://localhost:8094/api/planned-meals
+Content-Type: application/json
+
+{
+  "foodProductId": "9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e",
+  "plannedOn": "2026-11-22",
+  "mealType": "LUNCH",
+  "grams": -150
+}
+
+###
+GET http://localhost:8094/api/planned-meals/summary?date=2026-11-22
+
+###
+GET http://localhost:8094/api/planned-meals/summary?date=2099-01-01
+
+###
+GET http://localhost:8094/api/planned-meals?date=2026-11-22
+
+
+###
+DELETE http://localhost:8094/api/planned-meals/0e95fba1-48c2-4c50-bcd5-2c18031f3eba
+
+###
+PUT http://localhost:8094/api/planned-meals/37d097c0-18ab-4ff2-b002-544b369e3af2
+Content-Type: application/json
+
+{
+  "foodProductId": "9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e",
+  "plannedOn": "2026-11-22",
+  "mealType": "DINNER",
+  "grams": 2000
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

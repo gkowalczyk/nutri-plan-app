@@ -1,0 +1,5 @@
+### Sprawdź zalogowanego użytkownika w Keycloak
+# GET pobiera dane użytkownika powiązanego z tokenem.
+GET https://auth.nutriplan.com.pl/realms/nutriplan/protocol/openid-connect/userinfo
+Authorization: Bearer {{$auth.token("keycloak")}}
+Accept: application/json
