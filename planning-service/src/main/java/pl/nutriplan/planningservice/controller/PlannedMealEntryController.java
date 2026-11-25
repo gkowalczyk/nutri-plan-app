@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import pl.nutriplan.planningservice.dto.PlannedDaySummaryResponse;
 import pl.nutriplan.planningservice.dto.PlannedMealEntryRequest;
 import pl.nutriplan.planningservice.dto.PlannedMealEntryResponse;
+import pl.nutriplan.planningservice.dto.ShoppingListItemResponse;
 import pl.nutriplan.planningservice.service.PlannedMealEntryService;
 
 import java.time.LocalDate;
@@ -59,5 +60,27 @@ public class PlannedMealEntryController {
             @PathVariable("id") UUID id,
             @Valid @RequestBody PlannedMealEntryRequest plannedMealEntryRequest) {
         return plannedMealEntryService.updateEntry(id, plannedMealEntryRequest);
+    }
+
+    @GetMapping("/range")
+    public List<PlannedMealEntryResponse> findAllByDate(
+            @RequestParam("from")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam("to")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return plannedMealEntryService.listAllByUserIdAndDate(from, to);
+    }
+
+    @GetMapping("/shopping-list")
+    public List<ShoppingListItemResponse> getShoppingList(
+            @RequestParam("from")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate from,
+
+            @RequestParam("to")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate to
+    ) {
+        return plannedMealEntryService.getShoppingListItem(from, to);
     }
 }

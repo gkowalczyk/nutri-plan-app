@@ -80,7 +80,7 @@ Content-Type: application/json
 
 {
   "name": "Przykładowy produkt",
-  "caloriesPer100g": -550,
+  "caloriesPer100g": 550,
   "proteinPer100g": 10.00,
   "fatPer100g": 4.00,
   "carbsPer100g": 26.00
@@ -146,28 +146,51 @@ Content-Type: application/json
 }
 
 
+###
+GET http://localhost:8094/api/planned-meals/range?from=2026-11-23&to=2026-11-29
 
 
+###
+GET http://localhost:8094/api/planned-meals/range?from=2026-11-23&to=2026-11-23
 
 
+###
+GET http://localhost:8094/api/planned-meals/range?from=2026-11-29&to=2026-11-23
+
+###
+GET http://localhost:8094/api/planned-meals/shopping-list?from=2026-11-22&to=2026-11-29
 
 
+###
+GET http://localhost:8094/api/planned-meals/shopping-list?from=2026-11-29&to=2026-11-23
 
 
+### Ustaw zapas ryżu na 200 g.
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
+
+{
+  "grams": 200
+}
 
 
+### Pobierz zawartość spiżarni.
+GET http://localhost:8094/api/pantry
 
 
+### Zastąp poprzednią ilość przez 350 g.
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
 
+{
+  "grams": 350
+}
 
+### Ujemny zapas powinien zwrócić 400.
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
 
-
-
-
-
-
-
-
-
-
+{
+  "grams": -10
+}
 

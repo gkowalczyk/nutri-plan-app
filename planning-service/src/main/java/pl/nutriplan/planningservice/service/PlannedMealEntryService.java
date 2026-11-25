@@ -1,6 +1,5 @@
 package pl.nutriplan.planningservice.service;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -9,18 +8,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.nutriplan.planningservice.client.FoodPortionResponse;
 import pl.nutriplan.planningservice.client.FoodServiceClient;
-import pl.nutriplan.planningservice.dto.PlannedDaySummaryResponse;
-import pl.nutriplan.planningservice.dto.PlannedMealEntryRequest;
-import pl.nutriplan.planningservice.dto.PlannedMealEntryResponse;
+import pl.nutriplan.planningservice.dto.*;
 import pl.nutriplan.planningservice.mapper.PlannedMealEntryMapper;
 import pl.nutriplan.planningservice.model.MealType;
+import pl.nutriplan.planningservice.model.PantryItem;
 import pl.nutriplan.planningservice.model.PlannedMealEntry;
 import pl.nutriplan.planningservice.repository.PlannedMealEntryRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -134,7 +135,44 @@ public class PlannedMealEntryService {
 
         return mapper.toPlannedMealEntryResponse(plannedMealEntry);
     }
-}
 
+    public List<PlannedMealEntryResponse> listAllByUserIdAndDate(
+            LocalDate from, LocalDate to) {
+        return repository.saveAll(repository.findByUserIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc(
+                        DEMO_USER_ID, from, to))
+                .stream()
+                .map(mapper::toPlannedMealEntryResponse)
+                .toList();
+    }
+
+    public List<ShoppingListItemResponse> getShoppingListItem(LocalDate from, LocalDate to) {
+
+        List<PlannedMealEntry> plannedMealEntryList =
+                repository.findByUserIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc(DEMO_USER_ID, from, to);
+
+        Map<UUID, List<PlannedMealEntry>> listMap = plannedMealEntryList
+                .stream()
+                .collect(Collectors.groupingBy(PlannedMealEntry::getFoodProductId));
+
+        return listMap
+                .entrySet()
+                .stream()
+                .map(group -> {
+                    List<PlannedMealEntry> list = group.getValue();
+
+                    BigDecimal grams = list
+                            .stream()
+                            .map(PlannedMealEntry::getGrams)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                    return new ShoppingListItemResponse(
+                            group.getKey(),
+                            list.get(0).getFoodProductName(),
+                            grams
+                    );
+                }).sorted(Comparator.comparing(ShoppingListItemResponse::foodProductName))
+                .collect(Collectors.toList());
+    }
+}
 
 

@@ -14,4 +14,9 @@ public interface PlannedMealEntryRepository extends JpaRepository<PlannedMealEnt
     List<PlannedMealEntry> findByUserIdAndPlannedOnOrderByIdAsc(String userId, LocalDate plannedOn);
 
      Optional<PlannedMealEntry> findByIdAndUserId(UUID uuid, String userId);
+          List<PlannedMealEntry> findByUserIdAndPlannedOnBetweenOrderByPlannedOnAscIdAsc (
+             String id,
+             LocalDate from,
+             LocalDate to);
+
 }
