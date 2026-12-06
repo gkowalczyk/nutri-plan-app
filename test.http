@@ -194,3 +194,58 @@ Content-Type: application/json
   "grams": -10
 }
 
+### Ustaw zapas ryżu na zero.
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
+
+{
+  "grams": 0
+}
+
+### Sprawdź całe zapotrzebowanie z planu.
+GET http://localhost:8094/api/planned-meals/shopping-list?from=2026-11-23&to=2026-11-29
+
+### Ustaw zapas ryżu na 200 g.
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
+
+{
+  "grams": 200
+}
+
+###
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
+
+{
+  "grams": 0
+}
+
+
+###
+GET http://localhost:8094/api/planned-meals/shopping-list?from=2026-11-23&to=2026-11-29
+
+
+###
+PUT http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+Content-Type: application/json
+
+{
+  "grams": 200
+}
+
+###
+GET http://localhost:8094/api/planned-meals/shopping-list?from=2026-11-23&to=2026-11-29
+
+###
+GET http://localhost:8094/api/pantry
+
+###
+DELETE http://localhost:8094/api/pantry/9a2ee834-8255-4c7d-86ca-1bb2c8d3c20e
+
+
+### Pobierz szczegóły istniejącego wpisu — oczekujemy 200.
+GET http://localhost:8094/api/planned-meals/abc
+
+
+

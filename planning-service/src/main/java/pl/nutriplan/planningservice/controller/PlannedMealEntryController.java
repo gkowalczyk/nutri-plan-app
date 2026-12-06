@@ -83,4 +83,10 @@ public class PlannedMealEntryController {
     ) {
         return plannedMealEntryService.getShoppingListItem(from, to);
     }
+
+    @GetMapping("/{entryId}")
+    public PlannedMealEntryResponse getEntry(
+            @PathVariable("entryId") UUID entryId) {
+        return plannedMealEntryService.getPlannedMealEntry(entryId);
+    }
 }

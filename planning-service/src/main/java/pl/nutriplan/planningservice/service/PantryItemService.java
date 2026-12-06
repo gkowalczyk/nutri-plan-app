@@ -2,7 +2,9 @@ package pl.nutriplan.planningservice.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import pl.nutriplan.planningservice.client.FoodPortionResponse;
 import pl.nutriplan.planningservice.client.FoodServiceClient;
 import pl.nutriplan.planningservice.dto.PantryItemRequest;
@@ -34,7 +36,7 @@ public class PantryItemService {
                             foodProductId, new BigDecimal("100"));
                     return new PantryItem(
                             DEMO_USER_ID,
-                           foodPortionResponse.productId(),
+                            foodPortionResponse.productId(),
                             foodPortionResponse.name(),
                             pantryItemRequest.grams()
                     );
@@ -51,5 +53,16 @@ public class PantryItemService {
                 .stream()
                 .map(pantryItemMapper::toPantryItemResponse)
                 .toList();
+    }
+
+    @Transactional
+    public void deleteItem(UUID foodProductID) {
+        PantryItem pantryItem = pantryItemRepository
+                .findByUserIdAndFoodProductId(DEMO_USER_ID,
+                        foodProductID).orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pantry item not found"
+                ));
+        pantryItemRepository.delete(pantryItem);
     }
 }

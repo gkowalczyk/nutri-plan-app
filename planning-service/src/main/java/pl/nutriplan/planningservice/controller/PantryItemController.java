@@ -2,6 +2,7 @@ package pl.nutriplan.planningservice.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import pl.nutriplan.planningservice.dto.PantryItemRequest;
 import pl.nutriplan.planningservice.dto.PantryItemResponse;
@@ -27,5 +28,13 @@ public class PantryItemController {
     @GetMapping
     public List<PantryItemResponse> getItems() {
         return service.getItems();
+    }
+
+    @DeleteMapping("/{foodProductId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteItem(
+            @PathVariable("foodProductId") UUID foodProductId
+    ) {
+        service.deleteItem(foodProductId);
     }
 }

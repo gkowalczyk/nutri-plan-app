@@ -10,9 +10,9 @@ import pl.nutriplan.planningservice.client.FoodPortionResponse;
 import pl.nutriplan.planningservice.client.FoodServiceClient;
 import pl.nutriplan.planningservice.dto.*;
 import pl.nutriplan.planningservice.mapper.PlannedMealEntryMapper;
-import pl.nutriplan.planningservice.model.MealType;
 import pl.nutriplan.planningservice.model.PantryItem;
 import pl.nutriplan.planningservice.model.PlannedMealEntry;
+import pl.nutriplan.planningservice.repository.PantryItemRepository;
 import pl.nutriplan.planningservice.repository.PlannedMealEntryRepository;
 
 import java.math.BigDecimal;
@@ -31,6 +31,7 @@ public class PlannedMealEntryService {
     private final FoodServiceClient foodServiceClient;
     private final PlannedMealEntryRepository repository;
     private final PlannedMealEntryMapper mapper;
+    private final PantryItemRepository pantryItemRepository;
 
     @Transactional
     public PlannedMealEntryResponse createEntry(PlannedMealEntryRequest plannedMealEntryRequest) {
@@ -154,10 +155,20 @@ public class PlannedMealEntryService {
                 .stream()
                 .collect(Collectors.groupingBy(PlannedMealEntry::getFoodProductId));
 
+        Map<UUID, BigDecimal> availableGramsByProduct = pantryItemRepository
+                .findByUserIdOrderByFoodProductNameAsc(DEMO_USER_ID)
+                .stream()
+                .collect(Collectors.toMap(
+                        PantryItem::getFoodProductId,
+                        PantryItem::getGrams
+                ));
+
+
         return listMap
                 .entrySet()
                 .stream()
                 .map(group -> {
+                    UUID productId = group.getKey();
                     List<PlannedMealEntry> list = group.getValue();
 
                     BigDecimal grams = list
@@ -165,13 +176,28 @@ public class PlannedMealEntryService {
                             .map(PlannedMealEntry::getGrams)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+                    BigDecimal availableGrams = availableGramsByProduct.getOrDefault(productId, BigDecimal.ZERO);
+
+                    BigDecimal gramsToBuy = grams.subtract(availableGrams).max(BigDecimal.ZERO);
+
                     return new ShoppingListItemResponse(
                             group.getKey(),
                             list.get(0).getFoodProductName(),
-                            grams
+                            gramsToBuy
                     );
-                }).sorted(Comparator.comparing(ShoppingListItemResponse::foodProductName))
+                }).filter(item -> item.grams().signum() > 0)
+                .sorted(Comparator.comparing(ShoppingListItemResponse::foodProductName))
                 .collect(Collectors.toList());
+    }
+
+    public PlannedMealEntryResponse getPlannedMealEntry(UUID entryId) {
+        PlannedMealEntry plannedMealEntry = repository
+                .findByIdAndUserId(entryId, DEMO_USER_ID)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Planned meal entity not found"
+                ));
+        return mapper.toPlannedMealEntryResponse(plannedMealEntry);
     }
 }
 
